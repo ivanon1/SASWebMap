@@ -1,0 +1,24 @@
+                                                   The Jenner System             15:46 Thursday, December 24, 2026     1
+
+                 N                                                       O
+                 M                                                       P                                   h
+      C          C                                 L              L      S                     c             t
+      N          N                                 S              S      T                     o             m
+      T          T                   N             T              T      F                     u             l
+ O    Y          Y                   A             A     Z        R      I                     n             v
+ b    1          1                   M             T     I        E      P                     t             a
+ s    5          5                   E             E     P        E      S     Y       X       y             r
+
+ 1  32003  Clark County    Palo Verde High         NV  89101  1 Main St  32  36.17  -115.14  32003  href="Clark.htm"
+ 2  32003  Clark County    Chaparral High          NV  89104  1 Main St  32  36.16  -115.07  32003  href="Clark.htm"
+ 3  32031  Washoe County   Reno High               NV  89501  1 Main St  32  39.53  -119.81  32031  href="washoe.htm"
+ 4  32510  Carson City     Carson High             NV  89701  1 Main St  32  39.16  -119.77  32510  href="Carson.htm"
+ 5  32017  Lincoln County  Pahranagat Valley High  NV  89043  1 Main St  32  37.62  -115.12  32017  href= "Lincoln.htm"
+
+                                                   The Jenner System             15:46 Thursday, December 24, 2026     2
+
+    Obs   CNTY15     NMCNTY15          NAME         LSTATE    ZIP     LSTREE     OPSTFIPS     Y        X      state
+
+     1    32003    Clark County   Palo Verde High     NV     89101   1 Main St      32      36.17   -115.14     32
+     2    32003    Clark County   Chaparral High      NV     89104   1 Main St      32      36.16   -115.07     32
+

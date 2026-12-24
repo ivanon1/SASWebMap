@@ -1,0 +1,336 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the Common Core geographic extract the script imports */
+5          data work.IMPORT;
+6            length CNTY15 $5 NMCNTY15 $20 NAME $30 LSTATE $2 LZIP $5 LSTREE $30 OPSTFIPS $5;
+7            infile datalines dsd;
+8            input CNTY15 $ NMCNTY15 $ NAME $ LSTATE $ LZIP $ LAT1516 LON1516;
+9            OPSTFIPS='32'; LSTREE='1 Main St';
+10           datalines;
+17         ;
+18         run;
+
+NOTE: The data set WORK.IMPORT has 6 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19         *Create GeoCode dataset for state of Nevada from common core geographic dataset;
+20         data geocode_nv;
+21         set work.IMPORT;
+22         if LSTATE='NV';
+23         Keep CNTY15 LAT1516 LON1516 NAME NMCNTY15 LSTATE LZIP LSTREE OPSTFIPS;
+24         rename LAT1516 = Y LON1516 = X LZIP = ZIP;
+25         run;
+
+NOTE: There were 6 observations read from the data set WORK.IMPORT.
+NOTE: The data set WORK.GEOCODE_NV has 5 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+26
+27         /*Create format for county level codes*/
+28         proc format library= work;
+29         value FMTCOUNTY
+30         	1= '32001'
+31         	3= '32003'
+32         	5='32005'
+33         	7= '32007'
+34         	9= '32009'
+35         	11='32011'
+36         	13='32013'
+37         	15='32015'
+38         	17='32017'
+39         	19='32019'
+40             21='32021'
+41         	23='32023'
+42         	27='32027'
+43             29='32029'
+44             31='32031'
+45         	33='32033'
+46         	510='32510';
+47         	run;
+NOTE: Format FMTCOUNTY has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+48         options fmtsearch = (work.formats);
+NOTE: Option FMTSEARCH changed to WORK.FORMATS.
+49
+50         /*Create data step to apply format and generate html variables in my data source*/
+51         Data Geocode_Nv2;
+52         set Geocode_Nv;
+53         if cnty15 = 32001 then county = 1;
+54         else if cnty15 = 32003 then county=3;
+55         else if cnty15 = 32005 then county=5;
+56         else if cnty15 = 32007 then county=7;
+57         else if cnty15 = 32009 then county=9;
+58         else if cnty15 = 32011 then county=11;
+59         else if cnty15 = 32013 then county=13;
+60         else if cnty15 = 32015 then county=15;
+61         else if cnty15 = 32017 then county=17;
+62         else if cnty15 = 32019 then county=19;
+63         else if cnty15 = 32021 then county=21;
+64         else if cnty15 = 32023 then county=23;
+65         else if cnty15 = 32027 then county=27;
+66         else if cnty15 = 32029 then county=29;
+67         else if cnty15 = 32031 then county=31;
+68         else if cnty15 = 32033 then county=33;
+69         else if cnty15 = 32510 then county=510;
+70         format county FMTCOUNTY.;
+71
+72
+73         /* The HTML variable. */
+74            length htmlvar $1024.;
+75
+76         /* Assign values to HTML variables. */
+77             if NMCNTY15 = 'Clark County' then
+78                   htmlvar = 'href="Clark.htm"';
+79                else if NMCNTY15 = 'Carson City' then
+80                     htmlvar = 'href="Carson.htm"';
+81                else if NMCNTY15 = 'Washoe County' then
+82                     htmlvar = 'href="washoe.htm"';
+83         	   else if NMCNTY15 = 'Churchill County' then
+84         	   		htmlvar = 'href= "Churchill.htm"';
+85         	   else if NMCNTY15 = 'Douglas County' then
+86         	   		htmlvar = 'href= "Douglas.htm"';
+87         	   else if NMCNTY15 = 'Elko County' then
+88         	   		htmlvar = 'href= "Elko.htm"';
+89         	   else if NMCNTY15 = 'Esmeralda County' then
+90         	   		htmlvar = 'href= "Esmeralda.htm"';
+91         	   else if NMCNTY15 = 'Eureka County' then
+92         	   		htmlvar = 'href= "Eureka.htm"';
+93         	   else if NMCNTY15 = 'Humboldt County' then
+94         	   		htmlvar = 'href= "Humboldt.htm"';
+95         	   else if NMCNTY15 = 'Lander County' then
+96         	   		htmlvar = 'href= "Lander.htm"';
+97         	   else if NMCNTY15 = 'Lincoln County' then
+98         	   		htmlvar = 'href= "Lincoln.htm"';
+99         	   else if NMCNTY15 = 'Lyon County' then
+100        	   		htmlvar = 'href= "Lyon.htm"';
+101        	   else if NMCNTY15 = 'Mineral County' then
+102        	   		htmlvar = 'href= "Mineral.htm"';
+103        	   else if NMCNTY15 = 'Nye County' then
+104        	   		htmlvar = 'href= "Nye.htm"';
+105        	   else if NMCNTY15 = 'Pershing County' then
+106        	   		htmlvar = 'href= "Pershing.htm"';
+107        	   else if NMCNTY15 = 'Storey County' then
+108        	   		htmlvar = 'href= "Storey.htm"';
+109        	   else if NMCNTY15 = 'White Pine County' then
+110        	   		htmlvar = 'href= "White_Pine.htm"';
+111        run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      53:4   54:9   55:9   56:9   57:9   58:9   59:9   60:9   61:9   62:9   63:9   64:9   65:9   66:9   67:9   68:9   69:9
+
+NOTE: There were 5 observations read from the data set WORK.GEOCODE_NV.
+NOTE: The data set WORK.GEOCODE_NV2 has 5 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+112
+113        *Macro to generate county level datasets;
+114        %macro county(data=, county=);
+115
+116        	data &data;
+117        	set Geocode_nv(obs=2);
+118        	state = 32;
+119        	where cnty15 = "&county.";
+120        	run;
+121        %mend county;
+122        %county (data=Counties1, county=32003) ;
+
+NOTE: There were 2 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32003';
+NOTE: The data set WORK.COUNTIES1 has 2 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+123        %county (data=Counties2, county=32017) ;
+
+NOTE: There were 1 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32017';
+NOTE: The data set WORK.COUNTIES2 has 1 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+124        %county (data=Counties3, county=32510) ;
+
+NOTE: There were 1 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32510';
+NOTE: The data set WORK.COUNTIES3 has 1 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125        %county (data=Counties4, county=32031) ;
+
+NOTE: There were 1 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32031';
+NOTE: The data set WORK.COUNTIES4 has 1 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+126        %county (data=Counties5, county=32001) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32001';
+NOTE: The data set WORK.COUNTIES5 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+127        %county (data=Counties6, county=32005) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32005';
+NOTE: The data set WORK.COUNTIES6 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+128        %county (data=Counties7, county=32007) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32007';
+NOTE: The data set WORK.COUNTIES7 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+129        %county (data=Counties8, county=32009) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32009';
+NOTE: The data set WORK.COUNTIES8 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+130        %county (data=Counties9, county=32011) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32011';
+NOTE: The data set WORK.COUNTIES9 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+131        %county (data=Counties10, county=32013) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32013';
+NOTE: The data set WORK.COUNTIES10 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+132        %county (data=Counties11, county=32015) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32015';
+NOTE: The data set WORK.COUNTIES11 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+133        %county (data=Counties12, county=32019) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32019';
+NOTE: The data set WORK.COUNTIES12 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+134        %county (data=Counties13, county=32021) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32021';
+NOTE: The data set WORK.COUNTIES13 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+135        %county (data=Counties14, county=32023) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32023';
+NOTE: The data set WORK.COUNTIES14 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+136        %county (data=Counties15, county=32027) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32027';
+NOTE: The data set WORK.COUNTIES15 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+137        %county (data=Counties16, county=32029) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32029';
+NOTE: The data set WORK.COUNTIES16 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+138        %county (data=Counties17, county=32033) ;
+
+NOTE: There were 0 observations read from the data set WORK.GEOCODE_NV.
+      WHERE cnty15='32033';
+NOTE: The data set WORK.COUNTIES17 has 0 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+139
+140
+141        proc print data=Geocode_Nv2; run;
+
+NOTE: There were 5 observations read from the data set WORK.GEOCODE_NV2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142        proc print data=Counties1; run;
+
+NOTE: There were 2 observations read from the data set WORK.COUNTIES1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
