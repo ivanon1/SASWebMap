@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-24T15:46:14.060175Z",
+  "_captured_run_id": "r_ca7c85a311444546b4d802fd839814f4",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.GEOCODE_NV has 5 observations and 9 variables.",
+    "NOTE: The data set WORK.GEOCODE_NV2 has 5 observations and 11 variables.",
+    "NOTE: The data set WORK.COUNTIES1 has 2 observations and 10 variables.",
+    "NOTE: Format FMTCOUNTY has been output."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
